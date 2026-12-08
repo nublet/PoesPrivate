@@ -55,7 +55,9 @@
     "LFDRoleCheckPopupRoleButtonTank",
     "LFDRoleCheckPopupRoleButtonHealer",
     "LFDRoleCheckPopupRoleButtonDPS",
-    "LFDRoleCheckPopupAcceptButton"
+    "LFDRoleCheckPopupAcceptButton",
+    "FACTION_STANDING_INCREASED",
+    "FACTION_STANDING_INCREASED_GENERIC"
   ],
   "Lua.runtime.version": "Lua 5.1",
   "Lua.runtime.builtin": {

@@ -3,11 +3,24 @@ local addonName, addon = ...
 local completedQuests = {}
 local completedQuestsIsFirst = true
 local inviteWords = { "123", "inv", "invite" }
-local questInformation = {}
+local lastMatchedName = ""
 local ordersUpdated = false
+local questInformation = {}
 
 local LSM = LibStub("LibSharedMedia-3.0")
 LSM:Register("font", "Naowh", [[Interface\FONTS\Naowh.ttf]])
+
+local factionIncreasedPattern = "^" .. FACTION_STANDING_INCREASED
+	:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+	:gsub("%%%%s", "(.+)")
+	:gsub("%%%%d", "%%d+")
+	.. "$"
+
+local factionIncreasedPatternGeneric = "^" .. FACTION_STANDING_INCREASED_GENERIC
+	:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+	:gsub("%%%%s", "(.+)")
+	:gsub("%%%%d", "%%d+")
+	.. "$"
 
 local function CheckCompletedQuest(questID)
 	local questTitle = C_QuestLog.GetTitleForQuestID(questID)
@@ -914,16 +927,25 @@ local function OnEvent(self, event, ...)
 		end
 	elseif event == "CHAT_MSG_COMBAT_FACTION_CHANGE" then
 		local msg = ...
+		local matchedName = msg:match(factionIncreasedPattern) or msg:match(factionIncreasedPatternGeneric)
 
-		local factionName = msg:lower():match("reputation with (.+) increased")
+		if not matchedName or matchedName == lastMatchedName then
+			return
+		end
 
-		if factionName then
-			for i = 1, C_Reputation.GetNumFactions() do
+		C_Reputation.ExpandAllFactionHeaders()
+
+		local numFactions = C_Reputation.GetNumFactions()
+		if numFactions and numFactions > 0 then
+			for i = 1, numFactions do
 				local factionData = C_Reputation.GetFactionDataByIndex(i)
-				if factionData then
-					if factionData.name:lower() == factionName and not factionData.isHeader then
+				if factionData and factionData.factionID and factionData.factionID > 0 and not factionData.isHeader then
+					if matchedName == factionData.name then
+						lastMatchedName = matchedName
+
 						C_Reputation.SetWatchedFactionByIndex(i)
-						break
+
+						return
 					end
 				end
 			end
